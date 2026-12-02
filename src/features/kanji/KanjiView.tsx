@@ -156,7 +156,7 @@ export function KanjiView({
   )
 }
 
-function KanjiRow({ kanji: k, onOpen }: { kanji: KanjiEntry; onOpen: () => void }) {
+export function KanjiRow({ kanji: k, onOpen }: { kanji: KanjiEntry; onOpen: () => void }) {
   return (
     <button
       type="button"

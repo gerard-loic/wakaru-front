@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import type { KanaSection } from "@/features/kana/KanaView"
+import type { KanaEntry, KanaSection } from "@/features/kana/KanaView"
 import {
   countByMastery,
   masteryFromKnowledge,
@@ -15,7 +15,7 @@ export type KanaScript = "hiragana" | "katakana"
  * Enregistrement brut renvoyé par `GET /hiraganas` ou `GET /katakanas`. Le
  * caractère est dans le champ nommé comme le syllabaire (`hiragana` / `katakana`).
  */
-type KanaRecord = {
+export type KanaRecord = {
   id: number
   pronunciation: string
   order: number | null
@@ -96,12 +96,7 @@ function groupByType(script: KanaScript, records: KanaRecord[]): KanaSection[] {
     const key = normalizeType(r.type)
     const bucket = TYPES.some((t) => t.key === key) ? key : "other"
     if (!byType.has(bucket)) byType.set(bucket, [])
-    byType.get(bucket)!.push({
-      id: r.id,
-      kana: r[script] ?? "",
-      romaji: r.pronunciation,
-      mastery: masteryFromKnowledge(r.user_knowledge?.type),
-    })
+    byType.get(bucket)!.push(toKanaEntry(script, r))
   }
 
   const sections: KanaSection[] = TYPES.filter((t) => byType.has(t.key)).map(
@@ -110,6 +105,16 @@ function groupByType(script: KanaScript, records: KanaRecord[]): KanaSection[] {
   const others = byType.get("other")
   if (others) sections.push({ key: "other", title: "Autres", jp: "その他", items: others })
   return sections
+}
+
+/** Kana prêt à afficher. */
+export function toKanaEntry(script: KanaScript, r: KanaRecord): KanaEntry {
+  return {
+    id: r.id,
+    kana: r[script] ?? "",
+    romaji: r.pronunciation,
+    mastery: masteryFromKnowledge(r.user_knowledge?.type),
+  }
 }
 
 /** `"Yōon"`, `"YOON"`, `" yôon "` -> `"yoon"`. */

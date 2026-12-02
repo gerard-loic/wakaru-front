@@ -170,7 +170,7 @@ export function VocabView({
   )
 }
 
-function WordRow({ word: w, onOpen }: { word: VocabWord; onOpen: () => void }) {
+export function WordRow({ word: w, onOpen }: { word: VocabWord; onOpen: () => void }) {
   return (
     <button
       type="button"

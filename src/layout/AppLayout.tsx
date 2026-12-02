@@ -32,9 +32,14 @@ import { IconMenu } from "@/components/icons"
 import { Logo } from "@/components/Logo"
 import { Sidebar, type NavKey } from "@/layout/Sidebar"
 import { useCurrentUser, type CurrentUser } from "@/layout/useCurrentUser"
+import WelcomeModal, {
+  hasSeenWelcome,
+  markWelcomeSeen,
+} from "@/layout/WelcomeModal"
 
 const NAV_KEYS: NavKey[] = [
   "dashboard",
+  "favorites",
   "vocab",
   "hiragana",
   "katakana",
@@ -43,6 +48,7 @@ const NAV_KEYS: NavKey[] = [
   "grammar",
   "exercises",
   "sentences",
+  "stories",
   "blackboard",
   "feedback",
 ]
@@ -52,10 +58,23 @@ function navKeyFromPath(pathname: string): NavKey {
   return (NAV_KEYS as string[]).includes(seg) ? (seg as NavKey) : "dashboard"
 }
 
-const PRACTICE_TYPES = new Set<string>(["any", ...TYPE_OPTS.map((o) => o.id)])
+/**
+ * `any` : choix du sujet ; `mix`, `favorites` : sujets de l'API sans
+ * équivalent dans les types de quiz (tous sujets confondus, favoris).
+ */
+export type PracticeTarget = QType | "any" | "mix" | "favorites"
 
-function practiceTypeFromParam(value: string | null): QType | "any" | null {
-  return value && PRACTICE_TYPES.has(value) ? (value as QType | "any") : null
+/** Cibles qui désignent directement un sujet de `GET /training/configuration`. */
+const SUBJECT_TARGETS = new Set<string>(["mix", "favorites"])
+
+const PRACTICE_TYPES = new Set<string>([
+  "any",
+  ...SUBJECT_TARGETS,
+  ...TYPE_OPTS.map((o) => o.id),
+])
+
+function practiceTypeFromParam(value: string | null): PracticeTarget | null {
+  return value && PRACTICE_TYPES.has(value) ? (value as PracticeTarget) : null
 }
 
 /** Contexte exposé aux routes via `useOutletContext` : ouverture des overlays. */
@@ -76,7 +95,8 @@ export interface AppLayoutContext {
    * affichent une maîtrise d'exercice se rechargent quand il change.
    */
   knowledgeVersion: number
-  openPractice: (t: QType | "any") => void
+  /** Ouvre l'assistant « M'exercer » (`?practice=`), sur le sujet demandé. */
+  openPractice: (t: PracticeTarget) => void
   /**
    * Le sujet correspondant est proposé par `GET /training/configuration` :
    * sinon le bouton « M'exercer » de la page est masqué.
@@ -119,6 +139,14 @@ export function AppLayout() {
   const [taskError, setTaskError] = useState<string | null>(null)
   const { subjects: practiceSubjects } = useTrainingConfiguration()
   const { user, reload: reloadUser } = useCurrentUser()
+  // Popin de bienvenue : une seule fois par utilisateur (retenu en localStorage).
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false)
+  const showWelcome =
+    user != null && !welcomeDismissed && !hasSeenWelcome(user.email)
+  const closeWelcome = () => {
+    if (user) markWelcomeSeen(user.email)
+    setWelcomeDismissed(true)
+  }
 
   const practiceParam = practiceTypeFromParam(searchParams.get("practice"))
   const trainingPreset = trainingFromParam(searchParams.get("training"))
@@ -141,7 +169,7 @@ export function AppLayout() {
     })
   }
 
-  const openPractice = (t: QType | "any") => setOverlay({ practice: t })
+  const openPractice = (t: PracticeTarget) => setOverlay({ practice: t })
   const closePractice = () =>
     setOverlay({ practice: null, training: null, task: null })
   const runTraining = (request: TrainingRequest, task?: ProgramTaskRef) =>
@@ -246,7 +274,12 @@ export function AppLayout() {
       {(practiceParam || trainingPreset) && (
         <Practice
           initialType={
-            !practiceParam || practiceParam === "any" ? undefined : practiceParam
+            !practiceParam || practiceParam === "any" || SUBJECT_TARGETS.has(practiceParam)
+              ? undefined
+              : (practiceParam as QType)
+          }
+          initialSubject={
+            practiceParam && SUBJECT_TARGETS.has(practiceParam) ? practiceParam : undefined
           }
           preset={trainingPreset ?? undefined}
           onRecorded={() => setKnowledgeVersion((v) => v + 1)}
@@ -294,6 +327,9 @@ export function AppLayout() {
           onOpenWord={openWord}
           onClose={closeSentence}
         />
+      )}
+      {showWelcome && (
+        <WelcomeModal firstName={user.firstName || undefined} onClose={closeWelcome} />
       )}
       {taskError && (
         <div

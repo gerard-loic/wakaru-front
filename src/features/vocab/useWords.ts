@@ -69,11 +69,9 @@ export function useWords(): UseWords {
       // Données annexes : leur échec ne bloque pas la liste.
       const [themeNames, partsOfSpeech] = await Promise.all([
         loadThemeNames(),
-        sylo
-          .listAll<PartOfSpeechRecord>("partofspeeches", { orderby: "id.ASC" })
-          .catch(() => []),
+        loadPartsOfSpeech(),
       ])
-      return { themeNames, partsOfSpeech: partsOfSpeech.map(toPartOfSpeech) }
+      return { themeNames, partsOfSpeech }
     },
     { themeNames: new Map<number, string>(), partsOfSpeech: [] },
     [],
@@ -86,8 +84,13 @@ export function useWords(): UseWords {
       // Mots liés aux thèmes par `theme_words` : pas de `theme_id` à filtrer.
       const ids = theme == null ? null : await loadThemeWordIds(theme)
       if (ids?.length === 0) return emptyPage<WordRecord>()
+      // Natures non travaillées : jamais de maîtrise, hors du filtre « Nouveau ».
+      const excludedPos =
+        mastery === "new"
+          ? (await loadPartsOfSpeech()).filter((p) => !p.isWorkedOn).map((p) => p.id)
+          : []
       return sylo.query<WordRecord>("words", {
-        filter: buildFilter(debouncedQuery, pos, ids),
+        filter: buildFilter(debouncedQuery, pos, ids, excludedPos),
         page,
         limit: pageSize,
         orderby: ["reading.ASC", "id.ASC"],
@@ -123,6 +126,20 @@ export function useWords(): UseWords {
   }
 }
 
+/** Natures de mot, chargées une fois (liste et filtre « Nouveau »). Échec non bloquant. */
+let partsOfSpeechCache: Promise<PartOfSpeech[]> | null = null
+
+function loadPartsOfSpeech(): Promise<PartOfSpeech[]> {
+  partsOfSpeechCache ??= sylo
+    .listAll<PartOfSpeechRecord>("partofspeeches", { orderby: "id.ASC" })
+    .then((list) => list.map(toPartOfSpeech))
+    .catch(() => {
+      partsOfSpeechCache = null
+      return []
+    })
+  return partsOfSpeechCache
+}
+
 /**
  * Filtre Sylo : texte cherché dans la graphie, la lecture et les traductions,
  * cumulé avec la nature et les mots du thème. `undefined` quand il n'y a aucun
@@ -132,6 +149,7 @@ function buildFilter(
   query: string,
   pos: number | null,
   ids: number[] | null,
+  excludedPos: number[],
 ): string | undefined {
   return (
     sf.and(
@@ -139,6 +157,7 @@ function buildFilter(
       likeAny(query, ["writing", "reading", "translations"], ["translations"]),
       pos != null && sf.eq("partofspeech_id", pos),
       ids != null && sf.in("id", ids),
+      excludedPos.length > 0 && sf.notIn("partofspeech_id", excludedPos),
     ) || undefined
   )
 }

@@ -9,18 +9,20 @@ import {
   IconRule,
   IconCheck,
   IconQuote,
+  IconBook,
   IconBoard,
   IconFeedback,
   IconCoffee,
   IconInfo,
   IconClose,
+  IconStar,
 } from "@/components/icons"
 import { AboutModal } from "@/layout/AboutModal"
 import { useItemStats, type ItemStats } from "@/layout/useItemStats"
 import { UserMenu } from "@/layout/UserMenu"
 import type { CurrentUser } from "@/layout/useCurrentUser"
 
-export type NavKey = "dashboard" | "vocab" | "hiragana" | "katakana" | "themes" | "kanji" | "grammar" | "exercises" | "sentences" | "blackboard" | "feedback"
+export type NavKey = "dashboard" | "favorites" | "vocab" | "hiragana" | "katakana" | "themes" | "kanji" | "grammar" | "exercises" | "sentences" | "stories" | "blackboard" | "feedback"
 
 const NAV: { key: NavKey; label: string; jp: string; Icon: FC }[] = [
   {
@@ -29,6 +31,7 @@ const NAV: { key: NavKey; label: string; jp: string; Icon: FC }[] = [
     jp: "ダッシュボード",
     Icon: IconDash,
   },
+  { key: "favorites", label: "Mes favoris", jp: "お気に入り", Icon: IconStar },
   { key: "vocab", label: "Vocabulaire", jp: "単語", Icon: IconWord },
   { key: "hiragana", label: "Hiragana", jp: "ひらがな", Icon: IconKana },
   { key: "katakana", label: "Katakana", jp: "カタカナ", Icon: IconKana },
@@ -37,6 +40,7 @@ const NAV: { key: NavKey; label: string; jp: string; Icon: FC }[] = [
   { key: "grammar", label: "Grammaire", jp: "文法", Icon: IconRule },
   { key: "exercises", label: "Exercices", jp: "練習", Icon: IconCheck },
   { key: "sentences", label: "Phrases", jp: "例文", Icon: IconQuote },
+  { key: "stories", label: "Histoires", jp: "物語", Icon: IconBook },
   { key: "blackboard", label: "Tableau noir", jp: "黒板", Icon: IconBoard },
   { key: "feedback", label: "Feedback", jp: "ご意見", Icon: IconFeedback },
 ]

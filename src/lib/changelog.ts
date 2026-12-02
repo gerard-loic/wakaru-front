@@ -9,6 +9,15 @@ export interface Release {
 /** Historique des versions, la plus récente en premier. */
 export const RELEASES: Release[] = [
   {
+    version: "1.3.0",
+    date: "2026-12-02",
+    changes: [
+      "Favoris",
+      "Révisions des favoris",
+      "Histoires courtes pour lire et comprendre des textes japonais"
+    ],
+  },
+  {
     version: "1.2.0",
     date: "2026-11-18",
     changes: [
@@ -28,7 +37,8 @@ export const RELEASES: Release[] = [
       "Correctifs dans la gestion de la progression",
       "Correctifs graphiques",
     ],
-  },
+  }
+  
 ]
 
 export const CURRENT_RELEASE = RELEASES[0]

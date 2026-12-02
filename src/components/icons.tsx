@@ -141,6 +141,24 @@ export function IconQuote() {
     </svg>
   )
 }
+export function IconBook() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5" />
+      <path d="M12 6.5C14 5 17 4.5 21 5v13c-4-.5-7 0-9 1.5" />
+      <path d="M12 6.5v13" />
+    </svg>
+  )
+}
 export function IconBoard() {
   return (
     <svg
@@ -396,5 +414,28 @@ export function IconTarget() {
       <circle cx="12" cy="12" r="4" />
       <path d="M12 1v4M12 19v4M1 12h4M19 12h4" />
     </ToolIcon>
+  )
+}
+/** Étoile des favoris : contour, ou pleine quand l'élément est en favori. */
+export function IconStar({
+  filled = false,
+  className = "size-[18px]",
+}: {
+  filled?: boolean
+  className?: string
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z" />
+    </svg>
   )
 }

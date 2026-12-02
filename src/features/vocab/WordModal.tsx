@@ -2,6 +2,7 @@ import { useId, useState, type KeyboardEvent, type ReactNode } from "react"
 import { MASTERY_META } from "@/lib/mastery"
 import { Modal } from "@/components/Modal"
 import { AiNotice } from "@/components/AiNotice"
+import FavoriteButton from "@/features/favorites/FavoriteButton"
 import { MasteryDot } from "@/components/Mastery"
 import { LevelBadge, ThemeTag } from "@/components/Badges"
 import { WordComposition } from "@/features/vocab/WordComposition"
@@ -118,6 +119,7 @@ export function WordModal({
           {w.level && <LevelBadge level={w.level} />}
         </span>
       }
+      aside={<FavoriteButton kind="word" id={w.id} />}
       footer={<AiNotice />}
       onClose={onClose}
     >

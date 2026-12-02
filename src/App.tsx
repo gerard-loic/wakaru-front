@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
   BrowserRouter,
   Navigate,
@@ -7,6 +7,7 @@ import {
   useNavigate,
   useOutletContext,
   useParams,
+  useSearchParams,
 } from "react-router-dom"
 import { sylo } from "@/lib/sylo"
 import { useReloadOn } from "@/lib/useReloadOn"
@@ -38,8 +39,23 @@ import { useExercises } from "@/features/exercises/useExercises"
 import { useExercise } from "@/features/exercises/useExercise"
 import { SentencesView } from "@/features/sentences/SentencesView"
 import { useSentences } from "@/features/sentences/useSentences"
+import StoriesView from "@/features/stories/StoriesView"
+import StoryDetail from "@/features/stories/StoryDetail"
+import { useStories } from "@/features/stories/useStories"
+import { useStory } from "@/features/stories/useStory"
 import BlackboardView from "@/features/blackboard/BlackboardView"
 import FeedbackView from "@/features/feedback/FeedbackView"
+import FavoritesView, { FAVORITE_TABS } from "@/features/favorites/FavoritesView"
+import {
+  retryFavorites,
+  useFavorites,
+  type FavoriteKind,
+} from "@/features/favorites/favoriteStore"
+import { useFavoriteItems } from "@/features/favorites/useFavoriteItems"
+import { useTrainingConfiguration } from "@/features/practice/useTrainingConfiguration"
+
+/** Sujet d'entraînement sur les favoris (`GET /training/configuration`). */
+const FAVORITES_SUBJECT = "favorites"
 
 export default function App() {
   const [authed, setAuthed] = useState(() => sylo.isAuthenticated)
@@ -87,6 +103,7 @@ export default function App() {
         >
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardRoute />} />
+          <Route path="favorites" element={<FavoritesRoute />} />
           <Route path="vocab" element={<VocabRoute />} />
           <Route path="hiragana" element={<HiraganaRoute />} />
           <Route path="katakana" element={<KatakanaRoute />} />
@@ -99,6 +116,8 @@ export default function App() {
           <Route path="exercises" element={<ExercisesRoute />} />
           <Route path="exercises/:id" element={<ExerciseDetailRoute />} />
           <Route path="sentences" element={<SentencesRoute />} />
+          <Route path="stories" element={<StoriesRoute />} />
+          <Route path="stories/:id" element={<StoryDetailRoute />} />
           <Route path="blackboard" element={<BlackboardView />} />
           <Route path="feedback" element={<FeedbackView />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
@@ -129,6 +148,69 @@ function DashboardRoute() {
       onOpenTheme={(id) => navigate(`/themes/${id}`)}
       onExercise={runExercise}
       onTraining={runTraining}
+    />
+  )
+}
+
+function FavoritesRoute() {
+  const { openWord, openKanji, openSentence, openPractice, knowledgeVersion } =
+    useOutletContext<AppLayoutContext>()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const param = searchParams.get("tab")
+  const tab: FavoriteKind =
+    FAVORITE_TABS.find((t) => t.key === param)?.key ?? "word"
+
+  const favorites = useFavorites()
+  const ids = useMemo(
+    () => favorites.items.filter((f) => f.kind === tab).map((f) => f.id),
+    [favorites.items, tab],
+  )
+  const counts = useMemo(() => {
+    const c: Record<FavoriteKind, number> = {
+      word: 0,
+      kanji: 0,
+      sentence: 0,
+      hiragana: 0,
+      katakana: 0,
+    }
+    for (const f of favorites.items) c[f.kind]++
+    return c
+  }, [favorites.items])
+  const page = useFavoriteItems(tab, ids, knowledgeVersion)
+
+  // Le sujet `favorites` n'est proposé qu'à partir d'un minimum de favoris :
+  // la configuration est relue quand leur nombre change.
+  const training = useTrainingConfiguration()
+  useReloadOn(favorites.items.length, training.reload)
+  const canPracticeFavorites = training.subjects.some(
+    (s) => s.subject === FAVORITES_SUBJECT,
+  )
+
+  return (
+    <FavoritesView
+      tab={tab}
+      onTabChange={(next) =>
+        // Garde les autres paramètres (popin ouverte…) ; pas d'entrée d'historique par onglet.
+        setSearchParams(
+          (prev) => {
+            const nextParams = new URLSearchParams(prev)
+            nextParams.set("tab", next)
+            return nextParams
+          },
+          { replace: true },
+        )
+      }
+      counts={counts}
+      listLoading={favorites.status === "idle" || favorites.status === "loading"}
+      listError={favorites.error}
+      onRetryList={retryFavorites}
+      page={page}
+      onOpenWord={openWord}
+      onOpenKanji={openKanji}
+      onOpenSentence={openSentence}
+      onPractice={
+        canPracticeFavorites ? () => openPractice(FAVORITES_SUBJECT) : undefined
+      }
     />
   )
 }
@@ -168,6 +250,7 @@ function HiraganaRoute() {
   const kanas = useKanas("hiragana")
   return (
     <KanaView
+      script="hiragana"
       title="Hiragana"
       jp="ひらがな"
       sections={kanas.sections}
@@ -190,6 +273,7 @@ function KatakanaRoute() {
   const kanas = useKanas("katakana")
   return (
     <KanaView
+      script="katakana"
       title="Katakana"
       jp="カタカナ"
       sections={kanas.sections}
@@ -400,6 +484,43 @@ function SentencesRoute() {
       onExercise={
         canPractice("sentences") ? () => openPractice("sentences") : undefined
       }
+    />
+  )
+}
+
+function StoriesRoute() {
+  const navigate = useNavigate()
+  const list = useStories()
+  return (
+    <StoriesView
+      stories={list.stories}
+      loading={list.loading}
+      error={list.error}
+      onRetry={list.reload}
+      pagination={list.pagination}
+      onOpen={(id) => navigate(`/stories/${id}`)}
+    />
+  )
+}
+
+function StoryDetailRoute() {
+  const { id } = useParams<{ id: string }>()
+  const storyId = Number(id)
+  if (!Number.isInteger(storyId)) return <Navigate to="/stories" replace />
+  return <StoryDetailLoader id={storyId} />
+}
+
+function StoryDetailLoader({ id }: { id: number }) {
+  const navigate = useNavigate()
+  const { story, loading, error, reload } = useStory(id)
+  return (
+    <StoryDetail
+      // Pendant le passage d'une histoire à l'autre, n'affiche pas l'ancienne.
+      story={story?.id === id ? story : null}
+      loading={loading}
+      error={error}
+      onRetry={reload}
+      onBack={() => navigate("/stories")}
     />
   )
 }

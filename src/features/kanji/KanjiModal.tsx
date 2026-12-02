@@ -3,6 +3,7 @@ import { MASTERY_META } from "@/lib/mastery"
 import { readingKind } from "@/lib/readingKinds"
 import { Modal } from "@/components/Modal"
 import { AiNotice } from "@/components/AiNotice"
+import FavoriteButton from "@/features/favorites/FavoriteButton"
 import { MasteryDot } from "@/components/Mastery"
 import { LevelBadge, ThemeTag } from "@/components/Badges"
 import type { KanjiDetail, KanjiExample } from "@/features/kanji/useKanji"
@@ -91,6 +92,7 @@ export function KanjiModal({
           {k.level && <LevelBadge level={k.level} />}
         </span>
       }
+      aside={<FavoriteButton kind="kanji" id={k.id} />}
       footer={<AiNotice />}
       onClose={onClose}
     >

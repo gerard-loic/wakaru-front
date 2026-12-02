@@ -3,6 +3,8 @@ import { SectionHead } from "@/components/SectionHead"
 import { ExerciseCta } from "@/components/ExerciseCta"
 import { Empty } from "@/components/Empty"
 import { MasteryDot, MasteryLegend } from "@/components/Mastery"
+import FavoriteButton from "@/features/favorites/FavoriteButton"
+import type { KanaScript } from "@/features/kana/useKanas"
 
 /** Kana prêt à afficher. */
 export interface KanaEntry {
@@ -33,6 +35,7 @@ const GRID = {
 } as const
 
 export function KanaView({
+  script,
   title,
   jp,
   sections,
@@ -45,6 +48,8 @@ export function KanaView({
   onRetry,
   onExercise,
 }: {
+  /** Syllabaire affiché : nom d'entité des favoris. */
+  script: KanaScript
   title: string
   jp: string
   /** Sections à afficher (déjà filtrées par maîtrise). */
@@ -131,27 +136,36 @@ export function KanaView({
               )}
               <div className={GRID[section.columns ?? 5]}>
                 {section.items.map((k) => (
-                  <div
-                    key={k.id}
-                    className="relative aspect-square border border-line bg-panel flex flex-col items-center justify-center gap-1"
-                  >
-                    <MasteryDot
-                      level={k.mastery}
-                      className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5"
-                    />
-                    <span className="jp text-2xl sm:text-4xl leading-none">
-                      {k.kana}
-                    </span>
-                    <span className="mono text-[10px] sm:text-xs text-fog uppercase tracking-[0.1em]">
-                      {k.romaji}
-                    </span>
-                  </div>
+                  <KanaCell key={k.id} script={script} kana={k} />
                 ))}
               </div>
             </section>
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+/** Case d'un kana : caractère, romaji, maîtrise et étoile des favoris. */
+export function KanaCell({ script, kana: k }: { script: KanaScript; kana: KanaEntry }) {
+  return (
+    <div className="relative aspect-square border border-line bg-panel flex flex-col items-center justify-center gap-1">
+      <MasteryDot
+        level={k.mastery}
+        className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5"
+      />
+      {/* L'API ne liste que les kana accessibles : tous peuvent être mis en favori. */}
+      <FavoriteButton
+        kind={script}
+        id={k.id}
+        variant="bare"
+        className="absolute top-0.5 left-0.5 sm:top-1.5 sm:left-1.5"
+      />
+      <span className="jp text-2xl sm:text-4xl leading-none">{k.kana}</span>
+      <span className="mono text-[10px] sm:text-xs text-fog uppercase tracking-[0.1em]">
+        {k.romaji}
+      </span>
     </div>
   )
 }

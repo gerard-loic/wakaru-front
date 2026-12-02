@@ -28,6 +28,7 @@ export function Modal({
   footer,
   onClose,
   size = "md",
+  bare = false,
   children,
 }: {
   /** Titre (annoncé comme nom de la popin). */
@@ -39,6 +40,12 @@ export function Modal({
   footer?: ReactNode
   onClose: () => void
   size?: "md" | "lg" | "xl"
+  /**
+   * Sans en-tête ni marges : le contenu occupe tout le panneau (visuel en
+   * pleine largeur…). Le titre reste annoncé aux lecteurs d'écran et la
+   * croix de fermeture flotte en haut à droite.
+   */
+  bare?: boolean
   children: ReactNode
 }) {
   const titleId = useId()
@@ -102,26 +109,45 @@ export function Modal({
           MAX_WIDTH[size]
         }
       >
-        <div className="flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-4 border-b border-line sticky [@media(max-height:30rem)]:static top-0 bg-panel z-10">
-          <div className="min-w-0">
-            <div id={titleId}>{title}</div>
-            {subtitle && <div className="mt-1">{subtitle}</div>}
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {aside}
+        {bare ? (
+          <div className="relative">
+            <div id={titleId} className="sr-only">
+              {title}
+            </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Fermer"
-              className="size-8 grid place-items-center border border-line text-fog hover:border-ember hover:text-ember transition-colors"
+              className="absolute top-3 right-3 z-10 size-8 grid place-items-center bg-ink/60 backdrop-blur-sm border border-chalk/20 text-chalk hover:border-ember hover:text-ember transition-colors"
             >
               ✕
             </button>
+            {children}
           </div>
-        </div>
-        <div className="p-4 sm:p-6">{children}</div>
-        {footer && (
-          <div className="px-4 sm:px-6 py-3 border-t border-line">{footer}</div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-4 border-b border-line sticky [@media(max-height:30rem)]:static top-0 bg-panel z-10">
+              <div className="min-w-0">
+                <div id={titleId}>{title}</div>
+                {subtitle && <div className="mt-1">{subtitle}</div>}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {aside}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Fermer"
+                  className="size-8 grid place-items-center border border-line text-fog hover:border-ember hover:text-ember transition-colors"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <div className="p-4 sm:p-6">{children}</div>
+            {footer && (
+              <div className="px-4 sm:px-6 py-3 border-t border-line">{footer}</div>
+            )}
+          </>
         )}
       </div>
     </div>,

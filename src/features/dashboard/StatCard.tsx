@@ -10,7 +10,13 @@ export function StatCard({ s }: { s: StatPanel }) {
     { k: "hard" as const, v: s.hard },
     { k: "rest" as const, v: rest },
   ]
-  const pct = s.total ? Math.round((s.known / s.total) * 100) : 0
+  const complete = s.total > 0 && s.known >= s.total
+  // never round up to 100% while the category isn't fully mastered
+  const pct = complete
+    ? 100
+    : s.total
+      ? Math.min(99, Math.round((s.known / s.total) * 100))
+      : 0
   return (
     <Link
       to={s.to}
@@ -26,7 +32,10 @@ export function StatCard({ s }: { s: StatPanel }) {
           </div>
         </div>
         <div className="text-right">
-          <div className="display font-900 text-3xl leading-none text-ember">
+          <div
+            className={`display font-900 text-3xl leading-none ${complete ? "" : "text-ember"}`}
+            style={complete ? { color: STATUS.known.color } : undefined}
+          >
             {pct}%
           </div>
           <div className="mono text-[10px] text-fog uppercase">maîtrisé</div>

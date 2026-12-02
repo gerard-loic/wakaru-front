@@ -34,6 +34,7 @@ const SUBJECT_JP: Record<string, string> = {
   katakanas: "カタカナ",
   sentences: "例文",
   mix: "混合",
+  favorites: "お気に入り",
 }
 
 const ELEMENT_JP: Record<TrainingElement, string> = {
@@ -61,6 +62,7 @@ export function Practice({
   onRecorded,
   onFinished,
   initialType,
+  initialSubject: initialSubjectProp,
   preset,
 }: {
   onClose: () => void
@@ -69,12 +71,16 @@ export function Practice({
   /** Appelé en arrivant au bilan, quel que soit le score. */
   onFinished?: () => void
   initialType?: QType
+  /** Sujet API présélectionné (`mix`, `favorites`…), prioritaire sur `initialType`. */
+  initialSubject?: string
   /** Lance directement cet entraînement, sans passer par les étapes de choix. */
   preset?: TrainingRequest
 }) {
   const { subjects, loading, error, reload } = useTrainingConfiguration()
   const initialSubject =
-    preset?.subject ?? (initialType ? SUBJECT_BY_QTYPE[initialType] : undefined)
+    preset?.subject ??
+    initialSubjectProp ??
+    (initialType ? SUBJECT_BY_QTYPE[initialType] : undefined)
   const [step, setStep] = useState<Step>(
     preset ? "quiz" : initialSubject ? "mode" : "subject",
   )
@@ -122,6 +128,9 @@ export function Practice({
       ? "subject"
       : step
   const configStep = view === "subject" || view === "mode" || view === "focus"
+  // Un seul focus proposé (`mix`, `favorites`…) : pas d'écran de choix.
+  const singleFocus = subject?.focus.length === 1 ? subject.focus[0] : null
+  const stepCount = singleFocus ? 2 : 3
 
   const item = items[idx]
   const question = item?.questions[stage]
@@ -131,7 +140,7 @@ export function Practice({
   const answered = pickedProp != null || traced != null
   const score = succeeded.length
 
-  const start = (f: TrainingFocus) => {
+  const start = (f: TrainingFocus, m: TrainingMode = mode!) => {
     setFocus(f)
     setStep("quiz")
     setQuizLoading(true)
@@ -148,8 +157,8 @@ export function Practice({
     setSave(null)
     fetchTraining({
       subject: subjectUid!,
-      element_from: mode!.element_from,
-      element_to: mode!.element_to,
+      element_from: m.element_from,
+      element_to: m.element_to,
       focus: f.focus,
     })
       .then((loaded) => {
@@ -250,7 +259,7 @@ export function Practice({
               </div>
               <div className="mono text-[10px] text-fog uppercase tracking-[0.12em] mt-1">
                 {view === "subject" && "Étape 1 / 3 · Sujet"}
-                {view === "mode" && "Étape 2 / 3 · Sens"}
+                {view === "mode" && `Étape 2 / ${stepCount} · Sens`}
                 {view === "focus" && "Étape 3 / 3 · Focus"}
                 {view === "quiz" &&
                   (items.length > 0
@@ -309,7 +318,8 @@ export function Practice({
                   })}
                   onClick={() => {
                     setMode(o)
-                    setStep("focus")
+                    if (singleFocus) start(singleFocus, o)
+                    else setStep("focus")
                   }}
                 />
               ))}
@@ -338,10 +348,10 @@ export function Practice({
             <div className="space-y-4">
               <ErrorBox message={quizError} onRetry={() => start(focus!)} />
               <button
-                onClick={() => setStep("focus")}
+                onClick={() => setStep(singleFocus ? "mode" : "focus")}
                 className="mono text-[11px] uppercase tracking-[0.12em] text-fog hover:text-ember transition-colors"
               >
-                ← Changer de focus
+                {singleFocus ? "← Changer de sens" : "← Changer de focus"}
               </button>
             </div>
           )}
