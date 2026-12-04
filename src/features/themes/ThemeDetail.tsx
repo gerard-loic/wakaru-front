@@ -5,6 +5,8 @@ import { BackBar } from "@/components/BackBar"
 import { Empty } from "@/components/Empty"
 import { LevelBadge } from "@/components/Badges"
 import { MasteryDot } from "@/components/Mastery"
+import Furigana from "@/components/Furigana"
+import { useFurigana, wordTokens } from "@/lib/furigana"
 import { wordDotLevel } from "@/features/vocab/wordModel"
 import { KanjiCard } from "@/features/kanji/KanjiCard"
 import { RuleRow } from "@/features/grammar/RuleRow"
@@ -52,6 +54,7 @@ export function ThemeDetail({
   onRunTraining: (request: TrainingRequest, task: ProgramTaskRef) => void
 }) {
   const [tab, setTab] = useState<Tab>("plan")
+  const furigana = useFurigana()
 
   if (error) {
     return (
@@ -188,11 +191,14 @@ export function ThemeDetail({
                 >
                   <MasteryDot level={wordDotLevel(w)} />
                   <span className="jp text-xl min-w-24 group-hover:text-ember transition-colors">
-                    {w.writing}
+                    <Furigana text={w.writing} tokens={wordTokens(w.writing, w.reading)} />
                   </span>
-                  <span className="jp text-sm text-fog min-w-24 hidden sm:block">
-                    {w.reading !== w.writing ? w.reading : ""}
-                  </span>
+                  {/* Lecture déjà affichée en furigana : colonne inutile. */}
+                  {!furigana && (
+                    <span className="jp text-sm text-fog min-w-24 hidden sm:block">
+                      {w.reading !== w.writing ? w.reading : ""}
+                    </span>
+                  )}
                   <span className="flex-1 text-sm">
                     {w.translations.join(", ")}
                   </span>

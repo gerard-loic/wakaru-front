@@ -12,6 +12,9 @@ import type { ThemeOption } from "@/features/themes/useThemeOptions"
 import { LevelBadge, ThemeTag } from "@/components/Badges"
 import type { SentenceEntry } from "@/features/sentences/sentenceModel"
 import type { Mastery } from "@/lib/mastery"
+import { useFurigana } from "@/lib/furigana"
+import Furigana from "@/components/Furigana"
+import { useSentenceReadings } from "@/features/sentences/useSentenceReadings"
 
 export function SentencesView({
   sentences,
@@ -148,6 +151,7 @@ export function SentenceCard({
   sentence: SentenceEntry
   onOpen: () => void
 }) {
+  const readings = useSentenceReadings(s.id, useFurigana())
   return (
     <button
       type="button"
@@ -158,7 +162,7 @@ export function SentenceCard({
       <div className="flex items-start gap-3">
         <MasteryDot level={s.mastery} className="mt-3" />
         <p className="jp text-2xl leading-relaxed group-hover:text-ember transition-colors">
-          {s.text}
+          <Furigana text={s.text} tokens={readings} />
         </p>
       </div>
       <p className="text-sm text-chalk/80 mt-2 pl-5.5">{s.translation}</p>

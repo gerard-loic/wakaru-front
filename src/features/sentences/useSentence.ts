@@ -1,6 +1,7 @@
 import { markFirstView } from "@/lib/knowledge"
 import { SyloApiError, sf, sylo } from "@/lib/sylo"
 import { useRemote, type Remote } from "@/lib/useRemote"
+import { primeReadings } from "@/features/sentences/useSentenceReadings"
 import {
   SENTENCE_ENTITY,
   SENTENCE_RELATIONS,
@@ -55,6 +56,7 @@ export function useSentence(id: number, onRead?: () => void): UseSentence {
         loadTokens(id),
       ])
       const sentence = toSentence(record)
+      primeReadings(record.id, tokens)
       if (sentence.mastery === "new") {
         markFirstView({
           entityName: SENTENCE_ENTITY,

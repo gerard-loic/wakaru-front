@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { MASTERY_META } from "@/lib/mastery"
 import { Modal } from "@/components/Modal"
 import { AiNotice } from "@/components/AiNotice"
+import Furigana from "@/components/Furigana"
 import FavoriteButton from "@/features/favorites/FavoriteButton"
 import { MasteryDot } from "@/components/Mastery"
 import { LevelBadge, ThemeTag } from "@/components/Badges"
@@ -91,7 +92,9 @@ export function SentenceModal({
     >
       <div className="space-y-8">
         <div>
-          <p className="jp text-3xl leading-relaxed">{s.text}</p>
+          <p className="jp text-3xl leading-relaxed">
+            <Furigana text={s.text} tokens={tokens} />
+          </p>
           <p className="text-base text-chalk/80 mt-2">{s.translation}</p>
         </div>
 

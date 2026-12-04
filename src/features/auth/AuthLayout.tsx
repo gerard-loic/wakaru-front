@@ -243,3 +243,45 @@ export function VacationMode({
     </label>
   )
 }
+
+/** Case « Afficher les furigana » (`is_furigana`). */
+export function FuriganaMode({
+  defaultChecked = false,
+}: {
+  defaultChecked?: boolean
+}) {
+  return (
+    <label className="flex items-start gap-3 text-sm text-fog cursor-pointer">
+      <input
+        name="is_furigana"
+        type="checkbox"
+        defaultChecked={defaultChecked}
+        className="mt-0.5 size-4 shrink-0 accent-ember cursor-pointer"
+      />
+      <span>
+        Afficher les furigana (lecture des kanjis au-dessus des phrases)
+      </span>
+    </label>
+  )
+}
+
+/** Case « Seulement sur les kanjis non maîtrisés » (`is_furigana_only_if_not_mastered`). */
+export function FuriganaOnlyIfNotMastered({
+  defaultChecked = false,
+}: {
+  defaultChecked?: boolean
+}) {
+  return (
+    <label className="flex items-start gap-3 text-sm text-fog cursor-pointer pl-7">
+      <input
+        name="is_furigana_only_if_not_mastered"
+        type="checkbox"
+        defaultChecked={defaultChecked}
+        className="mt-0.5 size-4 shrink-0 accent-ember cursor-pointer"
+      />
+      <span>
+        Seulement sur les kanjis que je ne maîtrise pas encore
+      </span>
+    </label>
+  )
+}

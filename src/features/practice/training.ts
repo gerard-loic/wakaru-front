@@ -1,11 +1,14 @@
 import { sylo } from "@/lib/sylo"
 import type { TrainingElement } from "@/features/practice/useTrainingConfiguration"
+import type { ReadingToken } from "@/lib/furigana"
 
 /** Texte affiché, avec sa lecture (kana) quand il contient des kanjis. */
 export interface TrainingText {
   text: string
   /** Lecture à afficher en petit, ou `""`. */
   reading: string
+  /** Phrases : éléments du texte (texte + lecture), pour les furigana. */
+  tokens?: ReadingToken[]
 }
 
 export interface TrainingProposition extends TrainingText {

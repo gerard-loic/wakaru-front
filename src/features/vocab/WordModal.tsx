@@ -3,6 +3,8 @@ import { MASTERY_META } from "@/lib/mastery"
 import { Modal } from "@/components/Modal"
 import { AiNotice } from "@/components/AiNotice"
 import FavoriteButton from "@/features/favorites/FavoriteButton"
+import Furigana from "@/components/Furigana"
+import { useFurigana, wordTokens } from "@/lib/furigana"
 import { MasteryDot } from "@/components/Mastery"
 import { LevelBadge, ThemeTag } from "@/components/Badges"
 import { WordComposition } from "@/features/vocab/WordComposition"
@@ -50,6 +52,7 @@ export function WordModal({
 }) {
   const [tab, setTab] = useState<WordTab>("detail")
   const tabsId = useId()
+  const furigana = useFurigana()
 
   if (!word) {
     return (
@@ -143,11 +146,16 @@ export function WordModal({
               {/* Fiche : le mot et ses caractéristiques. */}
               <aside className="space-y-4 self-start">
                 <div className="border border-line bg-ink/30 px-4 py-6 text-center">
-                  {hasReading && (
+                  {hasReading && !furigana && (
                     <div className="jp text-sm text-fog mb-2">{w.reading}</div>
                   )}
-                  <div className="jp text-5xl leading-tight text-chalk break-words">
-                    {w.writing}
+                  <div
+                    className={
+                      "jp text-5xl text-chalk break-words " +
+                      (furigana ? "leading-[1.9]" : "leading-tight")
+                    }
+                  >
+                    <Furigana text={w.writing} tokens={wordTokens(w.writing, w.reading)} />
                   </div>
                 </div>
 

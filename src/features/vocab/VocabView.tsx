@@ -14,6 +14,8 @@ import { wordDotLevel } from "@/features/vocab/wordModel"
 import type { ThemeOption } from "@/features/themes/useThemeOptions"
 import type { Mastery } from "@/lib/mastery"
 import { LevelBadge } from "@/components/Badges"
+import Furigana from "@/components/Furigana"
+import { wordTokens } from "@/lib/furigana"
 
 /** Colonnes partagées par l'en-tête et les lignes. */
 const COLS = "md:grid-cols-[1.2fr_2fr_0.9fr]"
@@ -181,7 +183,7 @@ export function WordRow({ word: w, onOpen }: { word: VocabWord; onOpen: () => vo
       <div className="flex items-center gap-2.5">
         <MasteryDot level={wordDotLevel(w)} />
         <span className="jp text-2xl group-hover:text-ember transition-colors">
-          {w.writing}
+          <Furigana text={w.writing} tokens={wordTokens(w.writing, w.reading)} />
         </span>
         {w.level && <LevelBadge level={w.level} />}
       </div>

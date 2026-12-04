@@ -32,10 +32,16 @@ import { IconMenu } from "@/components/icons"
 import { Logo } from "@/components/Logo"
 import { Sidebar, type NavKey } from "@/layout/Sidebar"
 import { useCurrentUser, type CurrentUser } from "@/layout/useCurrentUser"
+import { FuriganaContext } from "@/lib/furigana"
+import { useFuriganaSettings } from "@/layout/useFuriganaSettings"
 import WelcomeModal, {
   hasSeenWelcome,
   markWelcomeSeen,
 } from "@/layout/WelcomeModal"
+import DailyWelcomeModal, {
+  hasSeenDailyWelcome,
+  markDailyWelcomeSeen,
+} from "@/layout/DailyWelcomeModal"
 
 const NAV_KEYS: NavKey[] = [
   "dashboard",
@@ -139,12 +145,17 @@ export function AppLayout() {
   const [taskError, setTaskError] = useState<string | null>(null)
   const { subjects: practiceSubjects } = useTrainingConfiguration()
   const { user, reload: reloadUser } = useCurrentUser()
+  const furigana = useFuriganaSettings(user, knowledgeVersion)
   // Popin de bienvenue : une seule fois par utilisateur (retenu en localStorage).
   const [welcomeDismissed, setWelcomeDismissed] = useState(false)
   const showWelcome =
     user != null && !welcomeDismissed && !hasSeenWelcome(user.email)
   const closeWelcome = () => {
-    if (user) markWelcomeSeen(user.email)
+    if (user) {
+      markWelcomeSeen(user.email)
+      // La popin du jour ne prend pas le relais le jour de la première connexion.
+      markDailyWelcomeSeen(user.email)
+    }
     setWelcomeDismissed(true)
   }
 
@@ -156,6 +167,30 @@ export function AppLayout() {
   const kanjiId = idFromParam(searchParams.get("kanji"))
   const ruleId = idFromParam(searchParams.get("rule"))
   const sentenceId = idFromParam(searchParams.get("sentence"))
+
+  // Popin du jour : une fois par jour et par utilisateur, jamais en même temps
+  // que la popin de bienvenue. Attend qu'aucun overlay (lien direct vers un
+  // exercice, un mot…) ne soit ouvert pour ne pas s'empiler dessus.
+  const [dailyDismissed, setDailyDismissed] = useState(false)
+  const overlayOpen =
+    practiceParam != null ||
+    trainingPreset != null ||
+    runId != null ||
+    wordId != null ||
+    kanjiId != null ||
+    ruleId != null ||
+    sentenceId != null
+  const showDailyWelcome =
+    user != null &&
+    !showWelcome &&
+    !dailyDismissed &&
+    !overlayOpen &&
+    hasSeenWelcome(user.email) &&
+    !hasSeenDailyWelcome(user.email)
+  const closeDailyWelcome = () => {
+    if (user) markDailyWelcomeSeen(user.email)
+    setDailyDismissed(true)
+  }
 
   /** Pose (`string`) ou retire (`null`) des paramètres d'overlay, en une entrée d'historique. */
   const setOverlay = (changes: Record<string, string | null>) => {
@@ -224,6 +259,7 @@ export function AppLayout() {
   }
 
   return (
+    <FuriganaContext.Provider value={furigana}>
     <div className="h-dvh flex bg-ink text-chalk">
       <Sidebar
         active={navKeyFromPath(location.pathname)}
@@ -331,6 +367,28 @@ export function AppLayout() {
       {showWelcome && (
         <WelcomeModal firstName={user.firstName || undefined} onClose={closeWelcome} />
       )}
+      {showDailyWelcome && (
+        <DailyWelcomeModal
+          firstName={user.firstName || undefined}
+          onClose={closeDailyWelcome}
+          onExercise={(id, task) => {
+            closeDailyWelcome()
+            runExercise(id, task)
+          }}
+          onTraining={(request, task) => {
+            closeDailyWelcome()
+            runTraining(request, task)
+          }}
+          onPractice={() => {
+            closeDailyWelcome()
+            openPractice("any")
+          }}
+          onNavigate={(path) => {
+            closeDailyWelcome()
+            navigate(path)
+          }}
+        />
+      )}
       {taskError && (
         <div
           role="alert"
@@ -349,6 +407,7 @@ export function AppLayout() {
         </div>
       )}
     </div>
+    </FuriganaContext.Provider>
   )
 }
 

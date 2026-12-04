@@ -1,5 +1,7 @@
 import { useMemo, type CSSProperties } from "react"
 import { sentenceRole } from "@/lib/sentenceRoles"
+import { useFurigana } from "@/lib/furigana"
+import Furigana from "@/components/Furigana"
 import {
   chunkTokens,
   type SentenceChunk,
@@ -48,9 +50,12 @@ export function SentenceAnalysis({
 
 /** Groupe : éléments du groupe, la particule dans la couleur du rôle, libellé dessous. */
 function ChunkBlock({ chunk }: { chunk: SentenceChunk }) {
+  // Avec furigana, interligne élargi : place pour la lecture au-dessus.
+  const leading = useFurigana() ? "leading-[2]" : "leading-none"
+
   if (chunk.tokens[0].punctuation) {
     return (
-      <span className="jp text-2xl leading-none text-fog pt-2">
+      <span className={"jp text-2xl text-fog pt-2 " + leading}>
         {chunk.tokens.map((t) => t.text).join("")}
       </span>
     )
@@ -63,7 +68,9 @@ function ChunkBlock({ chunk }: { chunk: SentenceChunk }) {
     <div style={accent} className="flex flex-col items-center gap-1.5">
       <div
         className={
-          "jp text-2xl leading-none px-2.5 py-2 border " +
+          "jp text-2xl px-2.5 py-2 border " +
+          leading +
+          " " +
           (chunk.role ? "border-(--accent)/60 bg-(--accent)/10" : "border-line")
         }
         title={chunk.roleName ?? undefined}
@@ -73,7 +80,7 @@ function ChunkBlock({ chunk }: { chunk: SentenceChunk }) {
             key={t.id}
             className={i > 0 && !t.role ? "text-(--accent)" : "text-chalk"}
           >
-            {t.text}
+            <Furigana text={t.text} tokens={[t]} />
           </span>
         ))}
       </div>

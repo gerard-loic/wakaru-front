@@ -8,6 +8,8 @@ interface UserRecord {
   last_name: string
   is_mailing_allowed?: boolean | null
   is_onvacation?: boolean | null
+  is_furigana?: boolean | null
+  is_furigana_only_if_not_mastered?: boolean | null
   level?: { uid: string; name: string } | null
 }
 
@@ -26,6 +28,10 @@ export interface CurrentUser {
   mailingAllowed: boolean
   /** Mode vacances (`is_onvacation`) : les nouveaux thèmes ne sont pas attribués. */
   onVacation: boolean
+  /** Furigana au-dessus des kanjis des phrases (`is_furigana`). */
+  furigana: boolean
+  /** Furigana seulement sur les kanjis non maîtrisés (`is_furigana_only_if_not_mastered`). */
+  furiganaOnlyIfNotMastered: boolean
 }
 
 /**
@@ -64,5 +70,7 @@ function toCurrentUser(r: UserRecord): CurrentUser {
     level: r.level?.name ?? null,
     mailingAllowed: r.is_mailing_allowed === true,
     onVacation: r.is_onvacation === true,
+    furigana: r.is_furigana === true,
+    furiganaOnlyIfNotMastered: r.is_furigana_only_if_not_mastered === true,
   }
 }

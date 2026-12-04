@@ -5,12 +5,14 @@ import {
   Field,
   MailingConsent,
   VacationMode,
+  FuriganaMode,
+  FuriganaOnlyIfNotMastered,
   SubmitButton,
 } from "@/features/auth/AuthLayout"
 import { useUpdateAccount } from "@/features/account/useUpdateAccount"
 import type { CurrentUser } from "@/layout/useCurrentUser"
 
-/** Popin de modification des informations personnelles (prénom, nom, e-mail, envoi d'e-mails, mode vacances). */
+/** Popin de modification des informations personnelles (prénom, nom, e-mail, envoi d'e-mails, mode vacances, furigana). */
 export function ProfileModal({
   user,
   onSaved,
@@ -36,6 +38,9 @@ export function ProfileModal({
       email: field("email"),
       is_mailing_allowed: data.get("is_mailing_allowed") === "on",
       is_onvacation: data.get("is_onvacation") === "on",
+      is_furigana: data.get("is_furigana") === "on",
+      is_furigana_only_if_not_mastered:
+        data.get("is_furigana_only_if_not_mastered") === "on",
     })
     if (ok) {
       onSaved()
@@ -86,6 +91,8 @@ export function ProfileModal({
           />
           <MailingConsent defaultChecked={user.mailingAllowed} />
           <VacationMode defaultChecked={user.onVacation} />
+          <FuriganaMode defaultChecked={user.furigana} />
+          <FuriganaOnlyIfNotMastered defaultChecked={user.furiganaOnlyIfNotMastered} />
         </div>
 
         <AuthError message={error} />

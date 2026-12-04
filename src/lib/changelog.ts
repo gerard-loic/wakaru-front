@@ -12,7 +12,8 @@ export const RELEASES: Release[] = [
     version: "1.4.0",
     date: "2026-12-42",
     changes: [
-      "Implémentation des Furigana"
+      "Implémentation des Furiganas",
+      "Popin d'accueil journalière"
     ],
   },
   {

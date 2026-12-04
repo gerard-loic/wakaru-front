@@ -20,6 +20,7 @@ export interface SentenceRecord {
 /** Enregistrement brut renvoyé par `QUERY /sentence_tokens` (avec `TOKEN_RELATIONS`). */
 export interface TokenRecord {
   id: number
+  sentence_id?: number | null
   text: string | null
   reading: string | null
   /** Forme du dictionnaire (`みる` pour `みます`), vide si identique. */

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import Furigana from "@/components/Furigana"
+import { useFurigana, wordTokens } from "@/lib/furigana"
 import { resultMessage, type QType } from "@/lib/quiz"
 import { SyloApiError, syloErrorMessage } from "@/lib/sylo"
 import {
@@ -377,14 +379,14 @@ export function Practice({
                     `Étape ${stage + 1} / ${item.questions.length} · `}
                   {question.instructions}
                 </div>
-                <JpText value={item} size="prompt" />
+                <JpText value={item} entity={item.entity} size="prompt" />
                 {/* réponses des étapes précédentes */}
                 {item.questions.slice(0, stage).map((q, i) => {
                   const answer = questionAnswer(item, q)
                   return (
                     answer && (
                       <div key={i} className="mt-3 text-ember">
-                        <JpText value={answer} size="answer" />
+                        <JpText value={answer} entity={item.entity} size="answer" />
                       </div>
                     )
                   )
@@ -436,7 +438,7 @@ export function Practice({
                           "border p-4 text-center transition-colors " + cls
                         }
                       >
-                        <JpText value={opt} size="option" />
+                        <JpText value={opt} entity={item.entity} size="option" />
                       </button>
                     )
                   })}
@@ -630,15 +632,27 @@ function DrawingQuestion({
   )
 }
 
-/** `text`, avec sa lecture en plus petit au-dessus quand elle est fournie. */
+/**
+ * `text`, avec sa lecture en plus petit au-dessus quand elle est fournie, ou
+ * en furigana si l'utilisateur les a activés : phrases (`tokens` fournis par
+ * l'API) et mots du vocabulaire (lecture du mot).
+ */
 function JpText({
   value,
+  entity,
   size,
 }: {
   value: TrainingText
+  /** Entité de l'élément travaillé (`words`, `sentences`…). */
+  entity: string
   size: "prompt" | "answer" | "option"
 }) {
   const jp = isJp(value.text)
+  const tokens =
+    value.tokens ??
+    (entity === "words" && value.reading ? wordTokens(value.text, value.reading) : undefined)
+  // Furigana : la lecture passe au-dessus des kanjis, interligne élargi pour la loger.
+  const ruby = useFurigana() && !!tokens?.length
   const textCls = {
     prompt: jp ? "jp text-5xl" : "display font-800 text-3xl",
     answer: jp ? "jp text-2xl" : "text-lg",
@@ -651,12 +665,14 @@ function JpText({
   }[size]
   return (
     <span className="flex flex-col items-center">
-      {value.reading && (
+      {value.reading && !ruby && (
         <span className={"jp opacity-70 mb-1 " + readingCls}>
           {value.reading}
         </span>
       )}
-      <span className={textCls}>{value.text}</span>
+      <span className={textCls + (ruby ? " leading-[1.9]" : "")}>
+        <Furigana text={value.text} tokens={tokens} />
+      </span>
     </span>
   )
 }
