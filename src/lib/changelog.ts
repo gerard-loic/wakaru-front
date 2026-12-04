@@ -9,6 +9,13 @@ export interface Release {
 /** Historique des versions, la plus récente en premier. */
 export const RELEASES: Release[] = [
   {
+    version: "1.4.0",
+    date: "2026-12-42",
+    changes: [
+      "Implémentation des Furigana"
+    ],
+  },
+  {
     version: "1.3.0",
     date: "2026-12-02",
     changes: [
