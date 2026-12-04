@@ -173,8 +173,10 @@ export default function DailyWelcomeModal({
 
   return (
     <Modal bare size="lg" title={<h2>{greeting}</h2>} onClose={onClose}>
-      {/* Visuel : image du thème en cours, fondue dans le panneau. */}
-      <div className="relative h-64 sm:h-80 overflow-hidden bg-panel-2">
+      {/* Visuel : image du thème en cours, fondue dans le panneau. Le contenu
+          reste dans le flux (pas de positionnement absolu) : rien ne se
+          chevauche, quelle que soit la longueur des textes. */}
+      <div className="relative min-h-60 sm:min-h-72 flex flex-col justify-between gap-6 overflow-hidden bg-panel-2 px-5 pt-5 pb-14 sm:px-8 sm:pt-6 sm:pb-16">
         {image && (
           <img
             src={image}
@@ -182,75 +184,83 @@ export default function DailyWelcomeModal({
             className="absolute inset-0 size-full object-cover motion-safe:animate-hero-zoom"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/40 via-35% to-transparent to-75%" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/60 via-ink/15 via-50% to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/50 via-30% to-ink/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/20 via-60% to-transparent" />
 
-        {theme.data && (
-          <div
-            className="absolute top-4 left-5 sm:left-8 right-14 motion-safe:animate-rise"
-            style={delay(100)}
+        <div className="relative pr-12 min-h-10 motion-safe:animate-rise" style={delay(100)}>
+          {theme.data && (
+            <>
+              <span className="mono text-[10px] uppercase tracking-[0.18em] text-ember drop-shadow">
+                Thème de la semaine
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate(`/themes/${theme.data!.id}`)}
+                className="group block mt-1 text-left text-sm font-600 text-chalk drop-shadow hover:text-ember transition-colors"
+              >
+                {theme.data.name}{" "}
+                <span className="inline-block transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </button>
+            </>
+          )}
+        </div>
+
+        <div className="relative">
+          <p
+            className="jp text-3xl sm:text-5xl font-900 text-chalk drop-shadow-lg motion-safe:animate-rise"
+            style={delay(200)}
+            title={hello.fr}
           >
-            <span className="mono text-[10px] uppercase tracking-[0.18em] text-chalk/80 drop-shadow">
-              Thème de la semaine
-            </span>
-            <button
-              type="button"
-              onClick={() => onNavigate(`/themes/${theme.data!.id}`)}
-              className="block mt-0.5 text-left display text-sm sm:text-base font-700 text-chalk drop-shadow hover:text-ember transition-colors"
-            >
-              {theme.data.name} →
-            </button>
-          </div>
-        )}
-
-        <div className="absolute left-5 right-5 bottom-5 sm:left-8 sm:right-8 sm:bottom-7 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p
-              className="jp text-4xl sm:text-6xl font-900 text-chalk drop-shadow-lg motion-safe:animate-rise"
-              style={delay(150)}
-              title={hello.fr}
-            >
-              {hello.jp}
-            </p>
-            <p
-              aria-hidden
-              className="mt-2 display text-xl sm:text-3xl font-800 text-chalk drop-shadow-lg motion-safe:animate-rise"
-              style={delay(300)}
-            >
-              {greeting}
-            </p>
-          </div>
-
-          {/* Date du jour en japonais, avec lectures. */}
-          <div
-            className="shrink-0 border border-chalk/20 bg-ink/60 backdrop-blur-sm px-4 py-3 text-right motion-safe:animate-rise"
-            style={delay(400)}
+            {hello.jp}
+          </p>
+          <p
+            aria-hidden
+            className="mt-2 display text-xl sm:text-3xl font-800 text-chalk drop-shadow-lg text-balance motion-safe:animate-rise"
+            style={delay(300)}
           >
-            <div className="mono text-[10px] text-fog tracking-[0.1em]">
-              {date.era} · {date.year}
-            </div>
-            <div className="jp text-2xl sm:text-3xl font-800 text-chalk leading-[1.9]">
-              <Ruby part={date.month} />
-              <Ruby part={date.day} />
-            </div>
-            <div className="jp text-sm font-700 text-ember">
-              <Ruby part={date.weekday} />
-            </div>
-          </div>
+            {greeting}
+          </p>
         </div>
       </div>
 
       <div className="px-5 pb-6 sm:px-8 sm:pb-8">
-        {/* Encouragement. */}
-        <blockquote
-          className="border-l-2 border-ember pl-4 motion-safe:animate-rise"
-          style={delay(500)}
-        >
-          {nudge.jp && (
-            <p className="jp text-lg font-700 text-chalk">{nudge.jp}</p>
-          )}
-          <p className="mt-1 text-sm text-fog leading-relaxed">{nudge.text}</p>
-        </blockquote>
+        <div className="flex flex-col sm:flex-row gap-5 sm:gap-7 sm:items-center">
+          {/* Date du jour façon calendrier à effeuiller (日めくり), qui
+              déborde sur le visuel. */}
+          <div
+            className="relative z-10 -mt-10 self-start shrink-0 w-40 shadow-2xl shadow-ink/60 motion-safe:animate-rise"
+            style={delay(400)}
+          >
+            <div className="bg-ember text-ink px-3 py-1.5 flex items-baseline justify-between">
+              <span className="jp text-xs font-700">{date.era}</span>
+              <span className="mono text-[10px] font-600">{date.year}</span>
+            </div>
+            <div className="bg-chalk text-ink text-center px-3 pt-2 pb-3">
+              <div className="jp text-sm font-700 leading-[2.2]">
+                <Ruby part={date.month} />
+              </div>
+              <div className="jp text-5xl font-900 leading-[1.5] -mt-1">
+                <Ruby part={date.day} />
+              </div>
+              <div className="jp text-sm font-700 text-ember leading-[2.2] mt-1 border-t border-ink/15">
+                <Ruby part={date.weekday} />
+              </div>
+            </div>
+          </div>
+
+          {/* Encouragement. */}
+          <blockquote
+            className="flex-1 border-l-2 border-ember pl-4 motion-safe:animate-rise"
+            style={delay(500)}
+          >
+            {nudge.jp && (
+              <p className="jp text-lg font-700 text-chalk">{nudge.jp}</p>
+            )}
+            <p className="mt-1 text-sm text-fog leading-relaxed">{nudge.text}</p>
+          </blockquote>
+        </div>
 
         {/* Programme du jour. */}
         <section className="mt-6 motion-safe:animate-rise" style={delay(600)}>
@@ -406,7 +416,7 @@ function Ruby({ part }: { part: DatePart }) {
   return (
     <ruby>
       {part.text}
-      <rt className="text-[0.4em] font-500 text-fog">{part.reading}</rt>
+      <rt className="text-[10px] font-500 tracking-wide opacity-60">{part.reading}</rt>
     </ruby>
   )
 }
